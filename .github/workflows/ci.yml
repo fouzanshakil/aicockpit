@@ -1,0 +1,95 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      screenshots:
+        description: Also take store-listing screenshots
+        type: boolean
+        default: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+  smoke:
+    name: Smoke test in VS Code
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # only used to commit refreshed screenshots on a manual run
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Run the extension in headless VS Code (stable)
+        run: xvfb-run -a npm run test:smoke
+      - name: Run the extension in the oldest supported VS Code (1.90.0)
+        run: xvfb-run -a npm run test:smoke
+        env:
+          VSCODE_VERSION: 1.90.0
+      - name: Take store-listing screenshots
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.screenshots }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick xdotool >/dev/null
+          scripts/screenshots.sh media/screenshots
+      - name: Commit the screenshots to this branch
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.screenshots }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/screenshots/*.png
+          if git diff --cached --quiet; then echo "Screenshots unchanged"; exit 0; fi
+          git commit -m "Refresh store-listing screenshots"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+  package:
+    name: Build the .vsix
+    needs: [test, smoke]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vsce package --no-dependencies
+      - name: Name the package
+        id: meta
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aicockpit-${{ steps.meta.outputs.version }}-vsix
+          path: aicockpit-*.vsix
+      - name: Attach to a draft GitHub release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          state=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$tag\") | .draft" | head -1)
+          if [ -z "$state" ]; then
+            gh release create "$tag" aicockpit-*.vsix --draft --target "$GITHUB_SHA" --title "AICockpit $VERSION" --notes "Draft built from $GITHUB_SHA. Install: Extensions view, ... menu, Install from VSIX."
+          elif [ "$state" = "true" ]; then
+            gh release upload "$tag" aicockpit-*.vsix --clobber
+          else
+            echo "Release $tag is already published; bump the version to build a new draft."
+          fi

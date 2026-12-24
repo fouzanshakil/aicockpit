@@ -1,0 +1,5 @@
+---
+description: Code style for this repo
+alwaysApply: true
+---
+Use TypeScript strict mode.

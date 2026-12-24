@@ -1,0 +1,683 @@
+{
+  "name": "aicockpit",
+  "displayName": "AICockpit",
+  "description": "See and manage every AI-agent file for Claude Code, Cursor, Copilot, Codex, Gemini, Windsurf and more: CLAUDE.md, AGENTS.md, rules, skills, agents, MCP servers and Claude plugins, with one shared library.",
+  "version": "0.1.0",
+  "publisher": "fouzanshakil",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#0f1629",
+    "theme": "dark"
+  },
+  "pricing": "Free",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fouzanshakil/aicockpit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fouzanshakil/aicockpit/issues"
+  },
+  "homepage": "https://github.com/fouzanshakil/aicockpit#readme",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Read-only in untrusted workspaces."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Needs the real file system."
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "aicockpit",
+          "title": "AICockpit",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "aicockpit": [
+        {
+          "id": "aicockpit.items",
+          "name": "Projects"
+        },
+        {
+          "id": "aicockpit.library",
+          "name": "Library"
+        },
+        {
+          "id": "aicockpit.context",
+          "name": "Effective context"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "aicockpit.context",
+        "contents": "Open a folder to see what each AI tool uses in it, in which order, and what is left out."
+      },
+      {
+        "view": "aicockpit.library",
+        "when": "!aicockpit.hasLibrary",
+        "contents": "Keep every CLAUDE.md, AGENTS.md, skill, MCP server, agent, command, rule and hook in one folder, and tick which projects use them.\n[Choose Library Folder](command:aicockpit.library.chooseFolder)"
+      },
+      {
+        "view": "aicockpit.library",
+        "when": "aicockpit.hasLibrary",
+        "contents": "The library is empty. Items are added as they are found in your projects.\n[New Library Item](command:aicockpit.library.new)\n[Add Project](command:aicockpit.addProject)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "aicockpit.rescan",
+        "title": "AICockpit: Rescan",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "aicockpit.addScanFolder",
+        "title": "AICockpit: Find Projects Automatically...",
+        "icon": "$(search)"
+      },
+      {
+        "command": "aicockpit.removeScanFolder",
+        "title": "AICockpit: Stop Finding Projects in a Folder..."
+      },
+      {
+        "command": "aicockpit.revealConfigFolder",
+        "title": "AICockpit: Reveal Config Folder"
+      },
+      {
+        "command": "aicockpit.effectiveContext",
+        "title": "AICockpit: Show Effective Context"
+      },
+      {
+        "command": "aicockpit.dashboard",
+        "title": "AICockpit: Open Dashboard",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "aicockpit.new",
+        "title": "AICockpit: New Skill / Agent / Command / Rule",
+        "icon": "$(add)"
+      },
+      {
+        "command": "aicockpit.printItems",
+        "title": "AICockpit: Print All Items"
+      },
+      {
+        "command": "aicockpit.reveal",
+        "title": "Reveal in Finder / Explorer"
+      },
+      {
+        "command": "aicockpit.open",
+        "title": "Open File"
+      },
+      {
+        "command": "aicockpit.turnOn",
+        "title": "Turn On"
+      },
+      {
+        "command": "aicockpit.turnOff",
+        "title": "Turn Off..."
+      },
+      {
+        "command": "aicockpit.toggle",
+        "title": "Choose When Claude Uses This..."
+      },
+      {
+        "command": "aicockpit.library.chooseFolder",
+        "title": "AICockpit: Choose Library Folder...",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "aicockpit.library.openFolder",
+        "title": "AICockpit: Reveal Library Folder"
+      },
+      {
+        "command": "aicockpit.library.collect",
+        "title": "AICockpit: Collect Items into the Library..."
+      },
+      {
+        "command": "aicockpit.library.new",
+        "title": "AICockpit: New Library Item...",
+        "icon": "$(add)"
+      },
+      {
+        "command": "aicockpit.library.byItem",
+        "title": "AICockpit: Library by Item",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "aicockpit.library.byProject",
+        "title": "AICockpit: Library by Project",
+        "icon": "$(folder)"
+      },
+      {
+        "command": "aicockpit.library.open",
+        "title": "AICockpit: Open Library Item...",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "aicockpit.library.useIn",
+        "title": "AICockpit: Use Library Item in Projects...",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "aicockpit.library.chooseItems",
+        "title": "AICockpit: Choose Library Items for a Project...",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "aicockpit.library.delete",
+        "title": "AICockpit: Delete from Library..."
+      },
+      {
+        "command": "aicockpit.library.update",
+        "title": "Replace with the Library Version"
+      },
+      {
+        "command": "aicockpit.library.promote",
+        "title": "Save This Version to the Library"
+      },
+      {
+        "command": "aicockpit.addProject",
+        "title": "AICockpit: Add Projects...",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "aicockpit.removeProject",
+        "title": "AICockpit: Remove Project..."
+      },
+      {
+        "command": "aicockpit.openProject",
+        "title": "Open in New Window",
+        "icon": "$(empty-window)"
+      },
+      {
+        "command": "aicockpit.userSetup",
+        "title": "AICockpit: Claude Setup for All Projects...",
+        "icon": "$(account)"
+      },
+      {
+        "command": "aicockpit.chooseTools",
+        "title": "AICockpit: Choose Your AI Tools...",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "aicockpit.plugins.install",
+        "title": "AICockpit: Install Claude Plugin...",
+        "icon": "$(extensions)"
+      },
+      {
+        "command": "aicockpit.plugins.addMarketplace",
+        "title": "AICockpit: Add Claude Plugin Marketplace..."
+      },
+      {
+        "command": "aicockpit.plugins.useIn",
+        "title": "AICockpit: Choose Where a Claude Plugin Is On...",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "aicockpit.plugins.installHere",
+        "title": "Install Here"
+      },
+      {
+        "command": "aicockpit.plugins.update",
+        "title": "Update Plugin"
+      },
+      {
+        "command": "aicockpit.plugins.uninstall",
+        "title": "Uninstall Plugin..."
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "aicockpit.addProject",
+          "when": "view == aicockpit.items",
+          "group": "navigation@1"
+        },
+        {
+          "command": "aicockpit.addScanFolder",
+          "when": "view == aicockpit.items",
+          "group": "navigation@2"
+        },
+        {
+          "command": "aicockpit.dashboard",
+          "when": "view == aicockpit.items",
+          "group": "navigation@3"
+        },
+        {
+          "command": "aicockpit.rescan",
+          "when": "view == aicockpit.items",
+          "group": "navigation@4"
+        },
+        {
+          "command": "aicockpit.new",
+          "when": "view == aicockpit.items",
+          "group": "1@1"
+        },
+        {
+          "command": "aicockpit.userSetup",
+          "when": "view == aicockpit.items",
+          "group": "1@2"
+        },
+        {
+          "command": "aicockpit.plugins.install",
+          "when": "view == aicockpit.items",
+          "group": "2@1"
+        },
+        {
+          "command": "aicockpit.plugins.addMarketplace",
+          "when": "view == aicockpit.items",
+          "group": "2@2"
+        },
+        {
+          "command": "aicockpit.removeProject",
+          "when": "view == aicockpit.items",
+          "group": "3@1"
+        },
+        {
+          "command": "aicockpit.removeScanFolder",
+          "when": "view == aicockpit.items",
+          "group": "3@2"
+        },
+        {
+          "command": "aicockpit.revealConfigFolder",
+          "when": "view == aicockpit.items",
+          "group": "4@1"
+        },
+        {
+          "command": "aicockpit.addProject",
+          "when": "view == aicockpit.library && aicockpit.hasLibrary",
+          "group": "navigation@1"
+        },
+        {
+          "command": "aicockpit.library.new",
+          "when": "view == aicockpit.library && aicockpit.hasLibrary",
+          "group": "navigation@2"
+        },
+        {
+          "command": "aicockpit.userSetup",
+          "when": "view == aicockpit.library",
+          "group": "navigation@3"
+        },
+        {
+          "command": "aicockpit.library.byItem",
+          "when": "view == aicockpit.library && aicockpit.hasLibrary",
+          "group": "more@1"
+        },
+        {
+          "command": "aicockpit.library.byProject",
+          "when": "view == aicockpit.library && aicockpit.hasLibrary",
+          "group": "more@2"
+        },
+        {
+          "command": "aicockpit.library.collect",
+          "when": "view == aicockpit.library && aicockpit.hasLibrary",
+          "group": "more@3"
+        },
+        {
+          "command": "aicockpit.library.openFolder",
+          "when": "view == aicockpit.library && aicockpit.hasLibrary",
+          "group": "more@4"
+        },
+        {
+          "command": "aicockpit.library.chooseFolder",
+          "when": "view == aicockpit.library",
+          "group": "more@5"
+        },
+        {
+          "command": "aicockpit.removeProject",
+          "when": "view == aicockpit.library",
+          "group": "more@6"
+        },
+        {
+          "command": "aicockpit.chooseTools",
+          "when": "view == aicockpit.library",
+          "group": "more@7"
+        },
+        {
+          "command": "aicockpit.plugins.install",
+          "when": "view == aicockpit.library",
+          "group": "more@0"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "aicockpit.library.chooseItems",
+          "when": "view == aicockpit.items && viewItem =~ /^project/",
+          "group": "inline@1"
+        },
+        {
+          "command": "aicockpit.library.chooseItems",
+          "when": "view == aicockpit.items && viewItem =~ /^project/",
+          "group": "1@1"
+        },
+        {
+          "command": "aicockpit.new",
+          "when": "view == aicockpit.items && viewItem =~ /^project(\\.open)?$/",
+          "group": "1@2"
+        },
+        {
+          "command": "aicockpit.openProject",
+          "when": "view == aicockpit.items && viewItem == project",
+          "group": "2@1"
+        },
+        {
+          "command": "aicockpit.reveal",
+          "when": "view == aicockpit.items && viewItem =~ /^project(\\.open)?$/",
+          "group": "2@2"
+        },
+        {
+          "command": "aicockpit.removeProject",
+          "when": "view == aicockpit.items && viewItem == project",
+          "group": "3@1"
+        },
+        {
+          "command": "aicockpit.reveal",
+          "when": "view == aicockpit.items && viewItem =~ /^item/",
+          "group": "inline"
+        },
+        {
+          "command": "aicockpit.turnOn",
+          "when": "view == aicockpit.items && viewItem =~ /^item\\.off/",
+          "group": "1@1"
+        },
+        {
+          "command": "aicockpit.turnOff",
+          "when": "view == aicockpit.items && viewItem =~ /^item\\.on/",
+          "group": "1@1"
+        },
+        {
+          "command": "aicockpit.toggle",
+          "when": "view == aicockpit.items && viewItem =~ /\\.states$/",
+          "group": "1@2"
+        },
+        {
+          "command": "aicockpit.reveal",
+          "when": "view == aicockpit.items && viewItem =~ /^item/",
+          "group": "2@1"
+        },
+        {
+          "command": "aicockpit.library.useIn",
+          "when": "view == aicockpit.library && viewItem == libEntry",
+          "group": "inline@1"
+        },
+        {
+          "command": "aicockpit.library.open",
+          "when": "view == aicockpit.library && viewItem == libEntry",
+          "group": "inline@2"
+        },
+        {
+          "command": "aicockpit.library.useIn",
+          "when": "view == aicockpit.library && viewItem == libEntry",
+          "group": "1@1"
+        },
+        {
+          "command": "aicockpit.library.open",
+          "when": "view == aicockpit.library && viewItem == libEntry",
+          "group": "1@2"
+        },
+        {
+          "command": "aicockpit.library.delete",
+          "when": "view == aicockpit.library && viewItem == libEntry",
+          "group": "2@1"
+        },
+        {
+          "command": "aicockpit.library.chooseItems",
+          "when": "view == aicockpit.library && viewItem =~ /^libTarget/",
+          "group": "inline@1"
+        },
+        {
+          "command": "aicockpit.library.chooseItems",
+          "when": "view == aicockpit.library && viewItem =~ /^libTarget/",
+          "group": "1@1"
+        },
+        {
+          "command": "aicockpit.removeProject",
+          "when": "view == aicockpit.library && viewItem == libTarget",
+          "group": "2@1"
+        },
+        {
+          "command": "aicockpit.library.update",
+          "when": "view == aicockpit.library && viewItem == libUse.differs",
+          "group": "1@1"
+        },
+        {
+          "command": "aicockpit.library.promote",
+          "when": "view == aicockpit.library && viewItem == libUse.differs",
+          "group": "1@2"
+        },
+        {
+          "command": "aicockpit.library.open",
+          "when": "view == aicockpit.library && viewItem =~ /^libUse/",
+          "group": "2@1"
+        },
+        {
+          "command": "aicockpit.plugins.useIn",
+          "when": "view == aicockpit.items && viewItem =~ /\\.plugin/",
+          "group": "inline"
+        },
+        {
+          "command": "aicockpit.plugins.useIn",
+          "when": "view == aicockpit.items && viewItem =~ /\\.plugin/",
+          "group": "1@3"
+        },
+        {
+          "command": "aicockpit.plugins.installHere",
+          "when": "view == aicockpit.items && viewItem =~ /\\.missing$/",
+          "group": "1@0"
+        },
+        {
+          "command": "aicockpit.plugins.update",
+          "when": "view == aicockpit.items && viewItem =~ /\\.plugin\\.installed/",
+          "group": "3@1"
+        },
+        {
+          "command": "aicockpit.plugins.uninstall",
+          "when": "view == aicockpit.items && viewItem =~ /\\.plugin\\.installed/",
+          "group": "3@2"
+        },
+        {
+          "command": "aicockpit.plugins.install",
+          "when": "view == aicockpit.library && viewItem == libPlugins",
+          "group": "inline"
+        },
+        {
+          "command": "aicockpit.plugins.useIn",
+          "when": "view == aicockpit.library && viewItem == libPlugin",
+          "group": "inline"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "aicockpit.library.update",
+          "when": "false"
+        },
+        {
+          "command": "aicockpit.library.promote",
+          "when": "false"
+        },
+        {
+          "command": "aicockpit.turnOn",
+          "when": "false"
+        },
+        {
+          "command": "aicockpit.turnOff",
+          "when": "false"
+        },
+        {
+          "command": "aicockpit.toggle",
+          "when": "false"
+        },
+        {
+          "command": "aicockpit.plugins.installHere",
+          "when": "false"
+        },
+        {
+          "command": "aicockpit.plugins.update",
+          "when": "false"
+        },
+        {
+          "command": "aicockpit.plugins.uninstall",
+          "when": "false"
+        },
+        {
+          "command": "aicockpit.openProject",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AICockpit",
+      "properties": {
+        "aicockpit.scanDepth": {
+          "type": "number",
+          "default": 4,
+          "description": "Max folder depth for nested CLAUDE.md / AGENTS.md / skills."
+        },
+        "aicockpit.extraRoots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine",
+          "markdownDescription": "Folders to look in for projects: git repos and folders with agent files. `~` is your home folder. Set with **AICockpit: Find Projects Automatically...**. Machine-level only, so a workspace cannot add folders."
+        },
+        "aicockpit.extraRootDepth": {
+          "type": "number",
+          "default": 5,
+          "minimum": 0,
+          "maximum": 8,
+          "scope": "machine",
+          "description": "How many folder levels to go down when looking for projects."
+        },
+        "aicockpit.maskSecrets": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mask MCP env and header values."
+        },
+        "aicockpit.library.folder": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "The folder that holds your library. Set it with **AICockpit: Choose Library Folder...**. Machine-level only, so a workspace cannot change it."
+        },
+        "aicockpit.library.autoCollect": {
+          "type": "boolean",
+          "default": true,
+          "scope": "machine",
+          "description": "Copy new skills, MCP servers and other items found in your projects into the library as they appear. Does nothing until a library folder is chosen."
+        },
+        "aicockpit.projects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine",
+          "markdownDescription": "Projects and repos to show and manage even when they are not open. Set with **AICockpit: Add Projects...**. Machine-level only."
+        },
+        "aicockpit.hiddenProjects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine",
+          "markdownDescription": "Projects that were found automatically and that you removed from the list. **AICockpit: Add Projects...** brings one back. Machine-level only."
+        },
+        "aicockpit.tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "claude-code",
+              "cursor",
+              "copilot",
+              "codex",
+              "gemini",
+              "antigravity",
+              "windsurf",
+              "cline",
+              "roo",
+              "kiro",
+              "junie",
+              "zed",
+              "opencode",
+              "continue",
+              "amp"
+            ]
+          },
+          "default": [],
+          "scope": "machine",
+          "markdownDescription": "The AI coding tools you use, so library items are added where they look. Empty means the tools found on this computer. Set with **AICockpit: Choose Your AI Tools...**."
+        },
+        "aicockpit.claudePath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Full path of the `claude` command, used to install, update and remove Claude plugins. Leave empty to find it automatically. Machine-level only."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc --noEmit && node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "test": "vitest run",
+    "scan": "tsx scripts/scan.ts",
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "test:smoke": "node test/smoke/run.mjs",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  },
+  "dependencies": {
+    "jsonc-parser": "^3.3.1",
+    "smol-toml": "^1.9.1",
+    "yaml": "^2.6.0"
+  },
+  "keywords": [
+    "claude",
+    "claude code",
+    "cursor",
+    "claude.md",
+    "agents.md",
+    "mcp",
+    "skills",
+    "subagents",
+    "cursor rules",
+    "ai agents",
+    "context",
+    "llm",
+    "copilot",
+    "codex",
+    "gemini cli",
+    "windsurf",
+    "cline"
+  ]
+}

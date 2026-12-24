@@ -1,0 +1,4 @@
+---
+description: bad ext
+---
+Ignored.

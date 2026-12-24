@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "docs": { "command": "npx", "args": ["-y", "demo-docs-mcp"], "env": { "DOCS_TOKEN": "not-a-real-token" } }
+  }
+}

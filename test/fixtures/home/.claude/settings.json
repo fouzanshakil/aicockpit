@@ -1,0 +1,7 @@
+{
+  // comments and trailing commas are tolerated
+  "model": "sonnet",
+  "hooks": {
+    "PreToolUse": [{ "matcher": "Bash", "hooks": [{ "type": "command", "command": "echo hi" }] }],
+  },
+}

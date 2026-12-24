@@ -1,0 +1,50 @@
+# Publishes a release to the VS Code Marketplace and Open VSX.
+# Runs only when started by hand (Actions tab > Publish > Run workflow).
+# One-time setup first (see PUBLISHING.md):
+#   - Marketplace: a Trusted Publishing policy for this repo and publish.yml on the publisher page.
+#   - Open VSX: an access token saved as the repository secret OVSX_PAT.
+name: Publish
+on:
+  workflow_dispatch:
+    inputs:
+      marketplace:
+        description: Publish to the VS Code Marketplace
+        type: boolean
+        default: true
+      openvsx:
+        description: Publish to Open VSX (used by Cursor, VSCodium and others)
+        type: boolean
+        default: true
+
+jobs:
+  publish:
+    # Only main is released.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npx vsce package --no-dependencies
+      - name: VS Code Marketplace (Trusted Publishing)
+        if: inputs.marketplace
+        run: npx vsce publish --oidc --packagePath aicockpit-*.vsix
+      - name: Open VSX
+        # Runs even if the Marketplace step failed, so each store can go live on its own.
+        if: ${{ !cancelled() && inputs.openvsx }}
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          if [ -z "$OVSX_PAT" ]; then echo "::error::The repository secret OVSX_PAT is not set"; exit 1; fi
+          publisher=$(node -p "require('./package.json').publisher")
+          # Creates the namespace the first time; an existing namespace is fine.
+          npx --yes ovsx create-namespace "$publisher" -p "$OVSX_PAT" || echo "Namespace $publisher already exists or could not be created; publishing anyway"
+          npx --yes ovsx publish aicockpit-*.vsix -p "$OVSX_PAT"
