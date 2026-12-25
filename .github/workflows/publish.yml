@@ -2,7 +2,7 @@
 # Runs only when started by hand (Actions tab > Publish > Run workflow).
 # One-time setup first (see PUBLISHING.md):
 #   - Marketplace: a Trusted Publishing policy for this repo and publish.yml on the publisher page.
-#   - Open VSX: an access token saved as the repository secret OVSX_PAT.
+#   - Open VSX: a trusted publisher for this repo and publish.yml in the user settings.
 name: Publish
 on:
   workflow_dispatch:
@@ -37,14 +37,7 @@ jobs:
       - name: VS Code Marketplace (Trusted Publishing)
         if: inputs.marketplace
         run: npx vsce publish --oidc --packagePath aicockpit-*.vsix
-      - name: Open VSX
+      - name: Open VSX (Trusted Publishing)
         # Runs even if the Marketplace step failed, so each store can go live on its own.
         if: ${{ !cancelled() && inputs.openvsx }}
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: |
-          if [ -z "$OVSX_PAT" ]; then echo "::error::The repository secret OVSX_PAT is not set"; exit 1; fi
-          publisher=$(node -p "require('./package.json').publisher")
-          # Creates the namespace the first time; an existing namespace is fine.
-          npx --yes ovsx create-namespace "$publisher" -p "$OVSX_PAT" || echo "Namespace $publisher already exists or could not be created; publishing anyway"
-          npx --yes ovsx publish aicockpit-*.vsix -p "$OVSX_PAT"
+        run: npx --yes ovsx@^1.5.0 publish aicockpit-*.vsix --trusted-publishing

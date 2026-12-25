@@ -12,7 +12,13 @@ Releases are published by hand from the **Publish** workflow (`.github/workflows
    - Environment: leave empty
 
    No token is needed. If the repository is private, the workflow has to run within 48 hours of creating the policy.
-3. **Open VSX.** Create an Eclipse account with your GitHub username filled in, log in at <https://open-vsx.org> with GitHub, connect the Eclipse account under **Settings**, and sign the Publisher Agreement. Generate an access token and save it as the repository secret `OVSX_PAT`. Never commit it or paste it anywhere else. The workflow creates the namespace on the first run.
+3. **Open VSX.** The namespace `fouzanshakil` is owned and verified. At <https://open-vsx.org/user-settings/trusted-publishers>, add a trusted publisher for it with GitHub Actions:
+   - Owner: `fouzanshakil`
+   - Repository: `aicockpit`
+   - Workflow: `publish.yml`
+   - Environment: leave empty
+
+   No token is needed. The repository should have no `OVSX_PAT` secret.
 
 ## Each release
 
